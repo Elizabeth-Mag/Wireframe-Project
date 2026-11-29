@@ -29,15 +29,6 @@ function dragoverHandler(event) {
 
 let resizetime= false;
 
-//allows objects dragged and copied from tool list to grid 
-function dropHandler(ev) {
-    ev.preventDefault();
-    const data = ev.dataTransfer.getData("text");
-    ev.target.appendChild(document.getElementById(data).cloneNode(true));
-    
-    ResizeTextBox();
-}
-
 function TextDragStart(){
     resizetime= true;
     console.log("its true!");
