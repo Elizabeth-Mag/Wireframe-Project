@@ -34,8 +34,7 @@ body {
   gap: 2px;
   margin-top: 20px;
   margin-left: 20px;
-  width: 100%;
-  max-width: 70px;
+  width: max-content;
 }
 
 #edittext {
@@ -64,23 +63,6 @@ body {
   outline: 1px solid rgba(255, 255, 255, 0.85);
 }
 
-/*
-blockquote {
-  background: transparent;
-  margin: 0;
-}
-
-blockquote p {
-  margin: 0;
-  padding: 4px;
-  height: 44px;
-  width: 44px;
-  font-size: 12px;
-  line-height: 1.2;
-  overflow: hidden;
-}
-*/
-
 [contenteditable="true"] {
   caret-color: black;
 }
@@ -93,7 +75,6 @@ blockquote p {
   height: 50px;
   width: 50px;
   cursor: pointer;
-  
 }
 
 .grid-cell:hover{
