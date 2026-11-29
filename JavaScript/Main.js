@@ -54,6 +54,7 @@ function ResizeTextBox() {
 }
 
 
+
 //grid stuff
 function dropHandler(event) {
     const cell = event.target.closest(".grid-cell");
