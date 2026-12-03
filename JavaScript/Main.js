@@ -29,6 +29,48 @@ function dragoverHandler(event) {
 let resizetime = false;
 
 // Allows objects dragged and copied from tool list to grid
+function TextDragStart(){
+    resizetime= true;
+    console.log("its true!");
+}
+
+// Keep every cell in its original row and column, then expand headers.
+function ResizeTextBox() {
+    /*
+    if (resizetime== true){
+        console.log("this happened");
+        resizetime= false;
+    } else {
+        console.log("nothing happened");
+    }
+    */
+    const grid = document.getElementById("grid-container");
+    const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    const cells = Array.from(grid.children);
+
+    // Explicit positions prevent other cells from flowing into extra rows.
+    cells.forEach(function (cell, index) {
+        cell.style.gridRow = Math.floor(index / columns) + 1;
+        cell.style.gridColumn = (index % columns) + 1;
+        cell.style.width = "auto";
+        cell.style.display = "";
+    });
+
+    cells.forEach(function (cell, index) {
+        const item = cell.querySelector(".wire-item");
+        if (!item || !item.id.startsWith("edittext2")) return;
+
+        const rowStart = Math.floor(index / columns) * columns;
+        // Hide the other cells in this row without deleting their contents.
+        for (let i = rowStart; i < rowStart + columns; i++) {
+            if (cells[i] !== cell) cells[i].style.display = "none";
+        }
+        // The header starts at column 1 even if dropped in another column.
+        cell.style.gridColumn = "1 / -1";
+    });
+}
+
+//grid stuff
 function dropHandler(event) {
     const cell = event.target.closest(".grid-cell");
     const grid = document.getElementById("grid-container");
@@ -45,6 +87,7 @@ function dropHandler(event) {
         copy.id = item.id + "-" + Date.now();
 
         cell.replaceChildren(copy);
+        ResizeTextBox();
         saveDesign();
         return;
     }
@@ -52,6 +95,7 @@ function dropHandler(event) {
     if (!grid.contains(item) || item.parentElement === cell) return;
 
     cell.replaceChildren(item);
+    ResizeTextBox();  
     saveDesign();
 }
 
@@ -91,6 +135,7 @@ function updateGrid(rows, cols) {
         container.appendChild(cell);
     }
 
+    ResizeTextBox();
     saveDesign();
 }
 
@@ -205,7 +250,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Restore previous design instead of creating an empty grid
     if (!loadDesign()) {
-        updateGrid(3, 3);
+        updateGrid(4, 4);
     }
 
     // Save changes to editable text
