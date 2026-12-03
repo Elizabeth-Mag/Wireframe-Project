@@ -18,7 +18,6 @@ function dragstartHandler(event) {
     event.dataTransfer.setData("text/plain", item.id);
 }
 
-
 /* DRAG AND DROP HANDLERS */
 function dragoverHandler(event) {
     if (!event.target.closest(".grid-cell")) return;
@@ -27,8 +26,9 @@ function dragoverHandler(event) {
     event.dataTransfer.dropEffect = dragAction;
 }
 
-let resizetime= false;
+let resizetime = false;
 
+// Allows objects dragged and copied from tool list to grid
 function TextDragStart(){
     resizetime= true;
     console.log("its true!");
@@ -99,6 +99,21 @@ function dropHandler(event) {
     saveDesign();
 }
 
+function TextDragStart() {
+    resizetime = true;
+    console.log("its true!");
+}
+
+function ResizeTextBox() {
+    if (resizetime == true) {
+        console.log("this happened");
+        resizetime = false;
+    } else {
+        console.log("nothing happened");
+    }
+}
+
+/* GRID CREATION */
 function updateGrid(rows, cols) {
     const container = document.getElementById("grid-container");
     if (!container) return;
@@ -107,8 +122,10 @@ function updateGrid(rows, cols) {
 
     container.innerHTML = "";
     container.style.display = "grid";
-    container.style.gridTemplateColumns = "repeat(" + cols + ", " + cellSize + "px)";
-    container.style.gridTemplateRows = "repeat(" + rows + ", " + cellSize + "px)";
+    container.style.gridTemplateColumns =
+        "repeat(" + cols + ", " + cellSize + "px)";
+    container.style.gridTemplateRows =
+        "repeat(" + rows + ", " + cellSize + "px)";
 
     const totalCells = rows * cols;
 
@@ -122,25 +139,7 @@ function updateGrid(rows, cols) {
     saveDesign();
 }
 
-/*
-// 3x3 grid on load
-updateGrid(3, 3); //Not showing on load not urgent 
-
-
-// Select all grid cells
-const cells = document.querySelectorAll('.grid-cell');
-
-cells.forEach(cell => {
-  cell.addEventListener('click', () => {
-    // Toggle the color on and off for the clicked cell
-    cell.classList.toggle('active');
-    
-  });
-});
-/*
-
-
-/* TEXT EDITING / PLACEMENT OF CURSOR*/
+/* TEXT EDITING / PLACEMENT OF CURSOR */
 function placeCaret(item, x, y) {
     const selection = window.getSelection();
     if (!selection) return;
@@ -176,9 +175,12 @@ function insertImage(event) {
 
     reader.onload = function () {
         grid.style.backgroundImage = 'url("' + reader.result + '")';
+
+        // Keeps original aspect ratio and crops excess edges
         grid.style.backgroundSize = "cover";
         grid.style.backgroundPosition = "center";
         grid.style.backgroundRepeat = "no-repeat";
+
         grid.classList.add("has-background");
 
         saveDesign();
@@ -209,26 +211,33 @@ function loadDesign() {
     if (savedDesign === null) return false;
 
     grid.innerHTML = savedDesign;
-
+ 
     grid.style.display = "grid";
+
     grid.style.gridTemplateColumns =
         localStorage.getItem("savedColumns") || "";
+
     grid.style.gridTemplateRows =
         localStorage.getItem("savedRows") || "";
 
     grid.style.backgroundImage =
         localStorage.getItem("savedBackground") || "";
 
-    if (grid.style.backgroundImage && grid.style.backgroundImage !== "none") {
+    if (grid.style.backgroundImage &&
+        grid.style.backgroundImage !== "none") {
+
+        // Same cropping behavior on final page
         grid.style.backgroundSize = "cover";
         grid.style.backgroundPosition = "center";
         grid.style.backgroundRepeat = "no-repeat";
+
         grid.classList.add("has-background");
     }
 
     return true;
 }
 
+/* PAGE LOAD */
 document.addEventListener("DOMContentLoaded", function () {
     const grid = document.getElementById("grid-container");
 
@@ -239,19 +248,19 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
-    // Restore the previous design instead of creating an empty grid.
+    // Restore previous design instead of creating an empty grid
     if (!loadDesign()) {
         updateGrid(4, 4);
     }
 
-    // Save changes to editable text.
+    // Save changes to editable text
     grid.addEventListener("input", function (event) {
         if (event.target.closest(".wire-item")) {
             saveDesign();
         }
     });
 
-    // Save immediately before opening the final page.
+    // Save immediately before opening final page
     const finalLink = document.querySelector('a[href="final.html"]');
 
     if (finalLink) {
@@ -309,6 +318,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
+/* SHOW / HIDE GRID LINES */
 function toggleGridLines() {
     const grid = document.getElementById("grid-container");
     const button = document.querySelector("#final-page .controls button");
